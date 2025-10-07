@@ -31,15 +31,11 @@ class UserController extends Controller
     private UserRepository $userRepository;
     private RoleRepository $roleRepository;
     private PermissionRepository $permissionRepository;
-    private PICProjectRepository $picProjectRepo;
-    private ProjectPermission $projectPermission;
-    public function __construct(UserRepository $userRepository, RoleRepository $roleRepository, PermissionRepository $permissionRepository, PICProjectRepository $picProjectRepo, ProjectPermission $projectPermission)
+    public function __construct(UserRepository $userRepository, RoleRepository $roleRepository, PermissionRepository $permissionRepository)
     {
         $this->userRepository = $userRepository;
         $this->roleRepository = $roleRepository;
         $this->permissionRepository = $permissionRepository;
-        $this->picProjectRepo = $picProjectRepo;
-        $this->projectPermission = $projectPermission;
     }
 
     /**
