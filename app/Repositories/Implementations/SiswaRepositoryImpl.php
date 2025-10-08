@@ -9,7 +9,7 @@ class SiswaRepositoryImpl implements SiswaRepository
 {
     public function findAll($filters = [])
     {
-        $query = Siswa::query();
+        $query = Siswa::with('kelas'); // relasikan dengan kelas
 
         if (!empty($filters['nama'])) {
             $query->where('nama', 'like', '%' . $filters['nama'] . '%');

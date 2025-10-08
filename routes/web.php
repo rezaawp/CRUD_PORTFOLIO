@@ -85,4 +85,10 @@ $router->group(['prefix' => 'api/v1', 'namespace' => 'V1\MasterData', 'middlewar
     $router->post('siswa', 'SiswaController@store');       // Tambah siswa
     $router->put('siswa/{id}', 'SiswaController@update');  // Update siswa
     $router->delete('siswa/{id}', 'SiswaController@destroy'); // Hapus siswa
+
+    $router->get('kelas', 'KelasController@index');
+    $router->get('kelas/{id}', 'KelasController@show');
+    $router->post('kelas', 'KelasController@store');
+    $router->put('kelas/{id}', 'KelasController@update');
+    $router->delete('kelas/{id}', 'KelasController@destroy');
 });

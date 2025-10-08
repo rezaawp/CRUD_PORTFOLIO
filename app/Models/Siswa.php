@@ -15,4 +15,9 @@ class Siswa extends Model
         'tanggal_lahir',
         'kelas_id',
     ];
+
+    public function kelas()
+    {
+        return $this->belongsTo(\App\Models\Kelas::class, 'kelas_id');
+    }
 }
