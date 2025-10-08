@@ -3,7 +3,6 @@
 namespace App\Repositories;
 
 use App\Models\Accounting;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface PermissionRepository
 {
@@ -15,34 +14,6 @@ interface PermissionRepository
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
      */
     public function findAll($filters = []);
-
-    /**
-     * Get specific project by id
-     *
-     * @param mixed $id chat_room id
-     *
-     * @return \App\Models\Accounting
-     */
-    public function findById($id): Accounting;
-
-    /**
-     * Create project
-     *
-     * @param array $data valid data for creating chat_room
-     *
-     * @return \App\Models\Accounting
-     */
-    public function create(array $data): Accounting;
-
-    /**
-     * Update project
-     *
-     * @param mixed $id chat_room id
-     * @param array $data valid data for updating chat_room
-     *
-     * @return \App\Models\Accounting
-     */
-    public function update($id, array $data): Accounting;
 
     /**
      * Delete chat_room

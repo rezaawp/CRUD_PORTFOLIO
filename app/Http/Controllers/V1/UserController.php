@@ -89,36 +89,6 @@ class UserController extends Controller
         $rab_permission = new RABPermission();
         $worker_permissionn = new WorkerPermission();
 
-        $permissionsPerProject = [
-            'plan' => [
-                $plan_permission->SET_STATUS,
-                $plan_permission->SET_NOTES,
-                $plan_permission->SET_STATUS
-            ],
-            'operational' => [
-                $operational_permission->FULL_ACCESS_UPDATE,
-                $operational_permission->ADD_PIC_OPERATIONAL,
-                $operational_permission->ADD_PIC_OPERATIONAL,
-                $operational_permission->READ
-            ],
-            'execution' => [
-                $execution_permission->SET_VALUE_ADENDUM,
-                $execution_permission->SET_REALIZATION,
-                $execution_permission->ADD_FILE,
-                $execution_permission->ADD_ADENDUM_TASK,
-            ],
-            'worker' => [
-                $worker_permissionn->FULL_ACCESS_CREATE,
-                $worker_permissionn->DESTROY,
-                $worker_permissionn->FULL_ACCESS_UPDATE,
-                $worker_permissionn->READ
-            ]
-        ];
-
-        // collect()->map(function () {
-
-        // })
-
         if ($user->role === 'employee' || $user->role === 'client') {
             if (isset($roles[0])) {
                 $myRoleId = $roles[0]['id'];
@@ -143,40 +113,20 @@ class UserController extends Controller
                 'permissions' => $permissions_config
             ];
         }
-        // $permissions['permissions'] = ['hellow', 'world'];
-
-        // foreach ()
-        // if ($user->role != 'admin' && $this->roleRepository->userHasPermission($execution_permission->ADD_PIC_EXECUTION)) {
-        //     // $
-        // }
 
         if ($filters->has('module') && $filters->has('project_id') && $user->role === 'employee' || $user->role === 'client') {
             foreach ($permissions_config as $module => $permissionsPerModule) {
                 $deletePermission = function ($module_default = true) use ($permissions, $permissions_config, $module) {
-                    // foreach ($permissions_config[$module] as $module_permission_config => $permissions_config) {
                     $disable = [];
-                    // \Log::info("deletePermission() && module = " . $module);
                     $modules = $module_default === true ? $permissions_config[$module] : $permissions_config[$module_default];
                     foreach ($modules as $permission) {
-                        // foreach ($permissions_config as $permission) {
-                        // \Log::info("masuk ke delete looping , module == " . $module . ' permission =  ' . $permission . ' value = ' . $permissions['permissions'][$module][$permission]);
-                        // array_push($disable, [
-                        //     $permissions['permissions'][$module][$permission] => false
-                        // ]);
                         $disable[$permission] = false;
-                        // $permissions['permissions'][$module][$permission] = false;
-                        // }
-                        // if (in_array($permission, $permissions)) {
-                        // unset($permissions[$permission]);
-                        // }
                     }
 
                     return $disable;
-                    // $permissions['permissions'][$module] = 'Berubah jink';
                 };
                 if ($filters->get('module') == $module) {
                     if ($module == 'plan') {
-                        // \Log::info('masuk ke kondisi == plan');
                         if ($this->picProjectRepo->checkPlan($filters->get('project_id'))) {
                             continue;
                         } else {
@@ -268,9 +218,6 @@ class UserController extends Controller
                     }
 
                 }
-                // else {
-                //     $deletePermission();
-                // }
             }
         }
 

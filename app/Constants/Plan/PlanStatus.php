@@ -20,6 +20,5 @@ class PlanStatus
         }
 
         return $data;
-        // return $oClass->getConstants();
     }
 }

@@ -5,7 +5,6 @@ namespace App\Repositories\Implementations;
 use App\Models\Accounting;
 use App\Repositories\PermissionRepository;
 use App\Repositories\RoleRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -32,43 +31,6 @@ class PermissionRepositoryImpl implements PermissionRepository
         }
 
         return $query;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function findById($id): Accounting
-    {
-        $accounting = Accounting::findOrFail($id);
-
-        return $accounting;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function create(array $data): Accounting
-    {
-        $accounting = new Accounting($data);
-
-        $accounting->save();
-
-        return $accounting;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function update($id, array $data): Accounting
-    {
-        $accounting = $this->findById($id);
-        if ($accounting->count() < 0) {
-            throw new UnprocessableEntityHttpException('Accounting not found');
-        }
-
-        $accounting->forceFill($data)->save();
-
-        return $accounting;
     }
 
     /**

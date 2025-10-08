@@ -4,7 +4,6 @@ namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
 use App\Repositories\RoleRepository;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Spatie\Permission\Models\Permission;
@@ -143,17 +142,6 @@ class RoleController extends Controller
         $this->roleRepository->delete($id);
 
         return api_response(Response::HTTP_OK, 'success delete role');
-    }
-
-    public function helloWorldFunction()
-    {
-        $bool = true;
-        if ($bool) {
-            \Log::info("that's always true");
-            if (false) {
-                \Log::info("ini false");
-            }
-        }
     }
 
     function get_all_permissions($id)

@@ -2,8 +2,6 @@
 
 namespace App\Repositories;
 
-use App\Models\Accounting;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Role;
 
 interface RoleRepository
