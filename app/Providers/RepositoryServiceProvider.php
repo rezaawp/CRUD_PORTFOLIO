@@ -22,5 +22,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(UserRepository::class, UserRepositoryImpl::class);
         $this->app->bind(RoleRepository::class, RoleRepositoryImpl::class);
         $this->app->bind(PermissionRepository::class, PermissionRepositoryImpl::class);
+        $this->app->bind(\App\Repositories\SiswaRepository::class, \App\Repositories\Implementations\SiswaRepositoryImpl::class);
     }
 }

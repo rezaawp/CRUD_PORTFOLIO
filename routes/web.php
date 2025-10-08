@@ -78,3 +78,11 @@ $router->group(['prefix' => 'api/v1', 'namespace' => 'V1'], function () use ($ro
         $router->put('verification-email', 'UserController@send_verification_change_email');
     });
 });
+
+$router->group(['prefix' => 'api/v1', 'namespace' => 'V1\MasterData', 'middleware' => 'auth'], function () use ($router) {
+    $router->get('siswa', 'SiswaController@index');        // List & filter siswa
+    $router->get('siswa/{id}', 'SiswaController@show');    // Detail siswa
+    $router->post('siswa', 'SiswaController@store');       // Tambah siswa
+    $router->put('siswa/{id}', 'SiswaController@update');  // Update siswa
+    $router->delete('siswa/{id}', 'SiswaController@destroy'); // Hapus siswa
+});
