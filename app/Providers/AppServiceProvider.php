@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\PlanPICTeam;
 use App\Observers\PlanPICTeamObserver;
+use Clockwork\Support\Vanilla\Clockwork;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 

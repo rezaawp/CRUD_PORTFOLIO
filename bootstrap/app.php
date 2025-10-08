@@ -100,6 +100,7 @@ $app->alias('cache', \Illuminate\Cache\CacheManager::class);
 $app->middleware([
     App\Http\Middleware\CorsMiddleware::class,
     \Illuminate\Session\Middleware\StartSession::class,
+    Clockwork\Support\Lumen\ClockworkMiddleware::class
 ]);
 
 $app->routeMiddleware([
@@ -131,6 +132,7 @@ $app->register(Illuminate\Mail\MailServiceProvider::class);
 $app->register(Tymon\JWTAuth\Providers\LumenServiceProvider::class);
 $app->register(Maatwebsite\Excel\ExcelServiceProvider::class);
 $app->register(Spatie\Permission\PermissionServiceProvider::class);
+$app->register(Clockwork\Support\Lumen\ClockworkServiceProvider::class);
 
 /*
 |--------------------------------------------------------------------------

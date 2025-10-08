@@ -15,6 +15,7 @@
         "guzzlehttp/guzzle": "^7.0",
         "illuminate/mail": "^9.52",
         "illuminate/session": "^9.8.0",
+        "itsgoingd/clockwork": "^5.3",
         "laravel/lumen-framework": "^9.0.0",
         "league/flysystem-sftp-v3": "^3.6.0",
         "maatwebsite/excel": "^3.1",
