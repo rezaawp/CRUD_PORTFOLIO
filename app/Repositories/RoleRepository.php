@@ -60,7 +60,7 @@ interface RoleRepository
     public function findAllPermission($role_id); // https://spatie.be/docs/laravel-permission/v6/basic-usage/role-permissions#content-what-permissions-does-a-role-have
 
     public function getAllUserByRole($id);
-    public function userHasPermission($permission): bool; // https://spatie.be/docs/laravel-permission/v6/basic-usage/direct-permissions
+    public function userHasPermission($permission, $guardName = null): bool; // https://spatie.be/docs/laravel-permission/v6/basic-usage/direct-permissions
     public function myRolesAuth();
     public function findWithPermissions($filters = []);
 }

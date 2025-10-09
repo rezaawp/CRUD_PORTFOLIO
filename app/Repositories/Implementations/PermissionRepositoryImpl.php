@@ -27,7 +27,7 @@ class PermissionRepositoryImpl implements PermissionRepository
 
         $query = Permission::all();
         if ($filters->has('group_by')) {
-            return $query->groupBy('feature');
+            return $query->groupBy('guard_name');
         }
 
         return $query;

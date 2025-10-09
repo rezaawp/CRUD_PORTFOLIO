@@ -135,13 +135,13 @@ class RoleRepositoryImpl implements RoleRepository
         return Role::findById($id)->users()->get();
     }
 
-    public function userHasPermission($permission): bool
+    public function userHasPermission($permission, $guardName = null): bool
     {
         if (!config('permission.use_permission_app')) {
             return true;
         }
 
-        return auth()->user()->hasPermissionTo($permission);
+        return auth()->user()->hasPermissionTo($permission, $guardName);
     }
 
     function myRolesAuth()
