@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Repositories\Implementations;
+
+use App\Models\UserModuleAssignmentDetail;
+use App\Models\UserModuleAssignmentHeader;
+use App\Repositories\AuthorizationRepository;
+use App\Repositories\RoleRepository;
+use Spatie\Permission\Contracts\Role;
+
+class AuthorizationRepositoryImpl implements AuthorizationRepository
+{
+    private bool $status = false;
+    private bool $allDataAccess = false;
+    private array $modelIds = [];
+    private $authorizeStatus;
+
+    private RoleRepository $roleRepository;
+
+    function __construct(RoleRepository $roleRepository)
+    {
+        $this->roleRepository = $roleRepository;
+    }
+
+    public function checkingDataAccess($modelType, $idmodul): self
+    {
+        $isAllDataAccess = UserModuleAssignmentHeader::query()
+            ->where('module_id', $idmodul)
+            ->where('user_id', auth()->id())
+            ->first();
+
+        if ($isAllDataAccess && $isAllDataAccess->all_data_access == 1) {
+            $this->status = true;
+            $this->allDataAccess = true;
+            $this->modelIds = [];
+            return $this;
+        } elseif (!$isAllDataAccess) {
+            $this->status = false;
+            $this->allDataAccess = true;
+            $this->modelIds = [];
+            return $this;
+        }
+
+        $modelIds = UserModuleAssignmentDetail::query()
+            ->where('model_type', $modelType)
+            ->where('module_id', $idmodul)
+            ->where('user_id', auth()->id())
+            ->get()
+            ->map(function ($item) {
+                return $item->model_id;
+            })->toArray();
+
+        $this->status = true;
+        $this->allDataAccess = false;
+        $this->modelIds = $modelIds;
+        return $this;
+    }
+
+    public function getStatus(): bool
+    {
+        return $this->status;
+    }
+
+    public function getAllDataAccessStatus(): bool
+    {
+        return $this->allDataAccess;
+    }
+
+    public function getModelIds(): array
+    {
+        return $this->modelIds;
+    }
+
+
+    function authorize($permission, $idmodul): self
+    {
+        $this->authorizeStatus = $this->setAuthorizeStatus($permission, $idmodul);
+        return $this;
+    }
+
+    function setAuthorizeStatus($permission, $idmodul): bool
+    {
+        return $this->roleRepository->userHasPermission($permission, (string) $idmodul)
+        && $this->getStatus();
+    }
+
+    function limitedDataAccess(): bool
+    {
+        return $this->authorizeStatus && $this->getAllDataAccessStatus() == false;
+    }
+
+    function fullDataAccess(): bool
+    {
+        return $this->authorizeStatus && $this->getAllDataAccessStatus() == true;
+    }
+}

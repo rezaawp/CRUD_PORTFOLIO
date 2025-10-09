@@ -7,6 +7,8 @@ use App\Repositories\SiswaRepository;
 
 class SiswaRepositoryImpl implements SiswaRepository
 {
+    private $idmodul = 1; // ini harusnya bisa lebih dinamis ambil dari database nanti
+
     public function findAll($filters = [])
     {
         $query = Siswa::with('kelas'); // relasikan dengan kelas

@@ -9,6 +9,7 @@ use Illuminate\Http\Response;
 
 class KelasController extends Controller
 {
+    private $idmodul = 1;
     protected $kelasRepository;
 
     public function __construct(KelasRepository $kelasRepository)

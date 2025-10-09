@@ -186,3 +186,16 @@ if (!function_exists('getPermissionsTeamId')) {
         return app(\Spatie\Permission\PermissionRegistrar::class)->getPermissionsTeamId();
     }
 }
+
+if (!function_exists('__config')) {
+    /**
+     * Get config value with default value if not exists
+     * @param string $key
+     * @param mixed $default
+     * @return mixed
+     */
+    function __config($key, $default = null)
+    {
+        return config($key, $default);
+    }
+}
