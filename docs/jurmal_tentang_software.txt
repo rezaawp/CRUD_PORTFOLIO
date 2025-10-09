@@ -1,0 +1,9 @@
+https://arxiv.org/pdf/2009.00959 [A Study of Maintainability in Evolving Open-Source Software]
+
+https://www.enggjournals.com/ijcse/doc/IJCSE11-03-12-062.pdf [Comparative Study of the Factors that Affect Maintainability ]
+
+https://onlinelibrary.wiley.com/doi/epdf/10.1155/2020/8840389 [A Tool-Based Perspective on Software Code MaintainabilityMetrics: A Systematic Literature Review]
+
+https://arxiv.org/html/2503.24260v3 [MaintainCoder: Maintainable Code Generation Under Dynamic Requirements]
+
+https://chatgpt.com/c/68e84182-1db8-8322-be16-ee500ff50204
