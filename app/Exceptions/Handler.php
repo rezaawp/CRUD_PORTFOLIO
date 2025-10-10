@@ -133,6 +133,10 @@ class Handler extends ExceptionHandler
             return api_response(Response::HTTP_NOT_FOUND, "permission not found");
         }
 
+        if ($exception instanceof \Spatie\Permission\Exceptions\UnauthorizedException) {
+            return api_response(Response::HTTP_FORBIDDEN, $exception->getMessage() ? $exception->getMessage() : 'Forbidden');
+        }
+
         if (config('app.env') === 'local') {
             return parent::render($request, $exception);
         }
