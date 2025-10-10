@@ -153,10 +153,13 @@ class RoleRepositoryImpl implements RoleRepository
     {
         $filters = collect($filters);
 
+        $query = Role::query()->with('permissions');
+        $data = null;
         if ($filters->has('role_id')) {
-            return Role::with('permissions')->where('id', $filters->get('role_id'))->get();
+            $data =  $query->where('id', $filters->get('role_id'))->get();
         }
 
-        return Role::with('permissions')->get();
+        $data = $query->get();
+        return $data;
     }
 }
