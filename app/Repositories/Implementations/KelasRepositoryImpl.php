@@ -3,23 +3,24 @@
 namespace App\Repositories\Implementations;
 
 use App\Models\Kelas;
-use App\Models\UserModuleAssignmentDetail;
-use App\Models\UserModuleAssignmentHeader;
 use App\Repositories\AuthorizationRepository;
 use App\Repositories\KelasRepository;
 use App\Repositories\RoleRepository;
-use Spatie\Permission\Contracts\Permission;
 
 class KelasRepositoryImpl implements KelasRepository
 {
     private $idmodul = 2; // ini harusnya bisa lebih dinamis ambil dari database nanti
 
-    private RoleRepository $roleRepository;
     private AuthorizationRepository $authorizationRepository;
 
-    function __construct(RoleRepository $roleRepository, AuthorizationRepository $authorizationRepository)
+    /**
+     * 1. HANYA BISA MELAKUKAN ACTION KEITKA USER DI BERI AKSES TERHADAP DATA TERSEBUT
+     * 2. DAN JIKA DIA MEMILIKI AKSES TERHADAP SELURUH DATA MAKA DIA BISA MELAKUKAN ACTION SESUAI DENGAN PERMISSION YANG DIBERIKAN
+     *    TERHADAP DATA APA SAJA
+     * 3. DAN JIKA DIA MEMILIKI PERMISSION TAPI TIDAK MEMILIKI AKSES TERHADAP DATA MANAPUN MAKA DIA TIDAK BISA MENGHAPUS DATA APA PUN
+     * */
+    function __construct(AuthorizationRepository $authorizationRepository)
     {
-        $this->roleRepository = $roleRepository;
         $this->authorizationRepository = $authorizationRepository;
         $this->authorizationRepository->checkingDataAccess(Kelas::class, $this->idmodul);
     }
@@ -47,16 +48,37 @@ class KelasRepositoryImpl implements KelasRepository
 
     public function findById($id): Kelas
     {
+        $this->authorizationRepository->authorize('read', $this->idmodul);
+
+        if ($this->authorizationRepository->limitedDataAccess())
+        {
+            return Kelas::whereIn('id', $this->authorizationRepository->getModelIds())
+                ->where('id', $id)
+                ->firstOrFail();
+        }
+
         return Kelas::findOrFail($id);
     }
 
     public function create(array $data): Kelas
     {
+        $this->authorizationRepository->authorize('create', $this->idmodul);
         return Kelas::create($data);
     }
 
     public function update($id, array $data): Kelas
     {
+        $this->authorizationRepository->authorize('update', $this->idmodul);
+
+        if ($this->authorizationRepository->limitedDataAccess())
+        {
+            $kelas = Kelas::whereIn('id', $this->authorizationRepository->getModelIds())
+                ->where('id', $id)
+                ->firstOrFail();
+            $kelas->update($data);
+            return $kelas;
+        }
+
         $kelas = Kelas::findOrFail($id);
         $kelas->update($data);
         return $kelas;
@@ -64,6 +86,16 @@ class KelasRepositoryImpl implements KelasRepository
 
     public function delete($id): bool
     {
+        $this->authorizationRepository->authorize('delete', $this->idmodul);
+
+        if ($this->authorizationRepository->limitedDataAccess())
+        {
+            $kelas = Kelas::whereIn('id', $this->authorizationRepository->getModelIds())
+                ->where('id', $id)
+                ->firstOrFail();
+            return $kelas->delete();
+        }
+
         $kelas = Kelas::findOrFail($id);
         return $kelas->delete();
     }

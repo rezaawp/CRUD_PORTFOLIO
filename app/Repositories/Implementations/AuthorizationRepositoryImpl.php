@@ -75,6 +75,7 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
 
     function authorize($permission, $idmodul): self
     {
+        $permission = (string) $idmodul . '__' . (string) $permission;
         $this->authorizeStatus = $this->setAuthorizeStatus($permission, $idmodul);
         return $this;
     }
