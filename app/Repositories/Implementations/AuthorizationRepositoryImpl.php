@@ -6,6 +6,7 @@ use App\Models\UserModuleAssignmentDetail;
 use App\Models\UserModuleAssignmentHeader;
 use App\Repositories\AuthorizationRepository;
 use App\Repositories\RoleRepository;
+use Illuminate\Http\Response;
 use Spatie\Permission\Contracts\Role;
 
 class AuthorizationRepositoryImpl implements AuthorizationRepository
@@ -80,8 +81,12 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
 
     function setAuthorizeStatus($permission, $idmodul): bool
     {
-        return $this->roleRepository->userHasPermission($permission, (string) $idmodul)
-        && $this->getStatus();
+        if ($this->roleRepository->userHasPermission($permission, (string) $idmodul)
+        && $this->getStatus()) {
+            return true;
+        } else {
+            throw new \Spatie\Permission\Exceptions\UnauthorizedException(Response::HTTP_FORBIDDEN, 'User does not have the right permissions.');
+        }
     }
 
     function limitedDataAccess(): bool
