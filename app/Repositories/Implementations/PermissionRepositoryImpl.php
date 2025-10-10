@@ -27,14 +27,7 @@ class PermissionRepositoryImpl implements PermissionRepository
 
         $query = Permission::all();
         if ($filters->has('group_by')) {
-            $dataGroup = $query->groupBy('guard_name');
-            $dataMapping = $dataGroup->map(function ($item, $key) {
-                return $item->map(function ($permission) {
-                    $permission->name = $permission->guard_name . '__' . $permission->name;
-                    return $permission;
-                });
-            });
-            return $dataMapping;
+            return $query->groupBy('guard_name');
         }
 
         return $query;
@@ -83,7 +76,6 @@ class PermissionRepositoryImpl implements PermissionRepository
                 'role_id' => $filters->get('role_id')
             ]);
         }
-        // TODO: ALGORITMA SALAH, KELOMPOKIN TRUE ATAU FALSE BERDASARKAN GUARD NAME
 
         $all_roles = $all_roles->map(function ($item) use ($all_permissions, $all_permissions_grouping) {
             $new_all_permission_group = collect($all_permissions_grouping)->toArray();
@@ -91,7 +83,6 @@ class PermissionRepositoryImpl implements PermissionRepository
             $data_permissions = collect($item->permissions)->pluck('name')->toArray();
             $active_permissions = []; // ini adalah permission active
 
-            // dd($data_permissions);
             foreach ($data_permissions as $permission) {
                 $index_active = array_search($permission, $all_permissions_2);
                 unset ($all_permissions_2[$index_active]);
@@ -107,15 +98,14 @@ class PermissionRepositoryImpl implements PermissionRepository
                 ];
             })->collapse();
 
-
             $result_permissions = $active_permissions->merge($inactive_permissions);
-            dd($result_permissions->toArray());
             foreach ($new_all_permission_group as $feature => $p_names) {
-                // dd($feature);
                 foreach ($p_names as $key_p_name => $p_bool) {
                     foreach ($result_permissions as $key_permission_result => $bool) {
                         if ($key_permission_result === $key_p_name) {
-                            $new_all_permission_group[$feature][$key_permission_result] = $bool;
+                            [$modul, $key_permission] = array_pad(explode('__', $key_permission_result), 2, null);
+                            unset($new_all_permission_group[$feature][$key_permission_result]);
+                            $new_all_permission_group[$feature][$key_permission] = $bool;
                             break;
                         }
                     }
