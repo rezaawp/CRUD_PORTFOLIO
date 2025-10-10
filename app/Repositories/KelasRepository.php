@@ -6,6 +6,7 @@ use App\Models\Kelas;
 
 interface KelasRepository
 {
+
     /**
      * Get all kelas with optional filters
      *
@@ -46,4 +47,8 @@ interface KelasRepository
      * @return bool
      */
     public function delete($id): bool;
+
+    function getAuthorizationRepository(): AuthorizationRepository;
+
+    function getIdModul(): int;
 }

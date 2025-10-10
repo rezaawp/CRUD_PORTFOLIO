@@ -18,4 +18,5 @@ interface AuthorizationRepository
     function authorize($permission, $idmodul): self;
     function limitedDataAccess(): bool;
     function fullDataAccess(): bool;
+    function getLatestPermission(): string|null;
 }

@@ -15,6 +15,7 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
     private bool $allDataAccess = false;
     private array $modelIds = [];
     private $authorizeStatus;
+    private $latestPermission;
 
     private RoleRepository $roleRepository;
 
@@ -76,6 +77,7 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
     function authorize($permission, $idmodul): self
     {
         $permission = (string) $idmodul . '__' . (string) $permission;
+        $this->latestPermission = $permission;
         $this->authorizeStatus = $this->setAuthorizeStatus($permission, $idmodul);
         return $this;
     }
@@ -98,5 +100,10 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
     function fullDataAccess(): bool
     {
         return $this->authorizeStatus && $this->getAllDataAccessStatus() == true;
+    }
+
+    function getLatestPermission(): string|null
+    {
+        return $this->latestPermission;
     }
 }

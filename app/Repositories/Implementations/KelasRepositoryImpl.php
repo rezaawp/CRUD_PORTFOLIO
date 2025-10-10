@@ -99,4 +99,14 @@ class KelasRepositoryImpl implements KelasRepository
         $kelas = Kelas::findOrFail($id);
         return $kelas->delete();
     }
+
+    function getAuthorizationRepository(): AuthorizationRepository
+    {
+        return $this->authorizationRepository;
+    }
+
+    function getIdModul(): int
+    {
+        return $this->idmodul;
+    }
 }
