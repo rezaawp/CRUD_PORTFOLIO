@@ -5,7 +5,6 @@ namespace App\Repositories\Implementations;
 use App\Models\Kelas;
 use App\Repositories\AuthorizationRepository;
 use App\Repositories\KelasRepository;
-use App\Repositories\RoleRepository;
 
 class KelasRepositoryImpl implements KelasRepository
 {
@@ -29,13 +28,9 @@ class KelasRepositoryImpl implements KelasRepository
     {
         $query = Kelas::query();
 
-        $this->authorizationRepository->authorize('read', $this->idmodul);
-
-        if ($this->authorizationRepository->limitedDataAccess())
-        {
-            $query->whereIn('id', $this->authorizationRepository->getModelIds());
+        if (!empty($filters['model_ids'])) {
+            $query->whereIn('id', $filters['model_ids']);
         }
-
         if (!empty($filters['nama_kelas'])) {
             $query->where('nama_kelas', 'like', '%' . $filters['nama_kelas'] . '%');
         }
@@ -46,57 +41,44 @@ class KelasRepositoryImpl implements KelasRepository
         return $query->paginate(__config('paginate_limit', 10));
     }
 
-    public function findById($id): Kelas
+    public function findById($id, $modelIds = null): Kelas
     {
-        $this->authorizationRepository->authorize('read', $this->idmodul);
+        $query = Kelas::query()->where('id', $id);
 
-        if ($this->authorizationRepository->limitedDataAccess())
-        {
-            return Kelas::whereIn('id', $this->authorizationRepository->getModelIds())
-                ->where('id', $id)
-                ->firstOrFail();
+        if (!empty($modelIds)) {
+            $query->whereIn('id', $modelIds);
         }
 
-        return Kelas::findOrFail($id);
+        return $query->firstOrFail();
     }
 
     public function create(array $data): Kelas
     {
-        $this->authorizationRepository->authorize('create', $this->idmodul);
         return Kelas::create($data);
     }
 
-    public function update($id, array $data): Kelas
+    public function update($id, array $data, $modelIds = null): Kelas
     {
-        $this->authorizationRepository->authorize('update', $this->idmodul);
+        $query = Kelas::query()->where('id', $id);
 
-        if ($this->authorizationRepository->limitedDataAccess())
-        {
-            $kelas = Kelas::whereIn('id', $this->authorizationRepository->getModelIds())
-                ->where('id', $id)
-                ->firstOrFail();
-            $kelas->update($data);
-            return $kelas;
+        if (!empty($modelIds)) {
+            $query->whereIn('id', $modelIds);
         }
 
-        $kelas = Kelas::findOrFail($id);
+        $kelas = $query->firstOrFail();
         $kelas->update($data);
         return $kelas;
     }
 
-    public function delete($id): bool
+    public function delete($id, $modelIds = null): bool
     {
-        $this->authorizationRepository->authorize('delete', $this->idmodul);
+        $query = Kelas::query()->where('id', $id);
 
-        if ($this->authorizationRepository->limitedDataAccess())
-        {
-            $kelas = Kelas::whereIn('id', $this->authorizationRepository->getModelIds())
-                ->where('id', $id)
-                ->firstOrFail();
-            return $kelas->delete();
+        if (!empty($modelIds)) {
+            $query->whereIn('id', $modelIds);
         }
 
-        $kelas = Kelas::findOrFail($id);
+        $kelas = $query->firstOrFail();
         return $kelas->delete();
     }
 
@@ -108,5 +90,10 @@ class KelasRepositoryImpl implements KelasRepository
     function getIdModul(): int
     {
         return $this->idmodul;
+    }
+
+    function setIdModul(int $idmodul): void
+    {
+        $this->idmodul = $idmodul;
     }
 }

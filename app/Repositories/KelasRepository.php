@@ -21,7 +21,7 @@ interface KelasRepository
      * @param mixed $id
      * @return Kelas
      */
-    public function findById($id): Kelas;
+    public function findById($id, $modelIds): Kelas;
 
     /**
      * Create kelas
@@ -38,7 +38,7 @@ interface KelasRepository
      * @param array $data
      * @return Kelas
      */
-    public function update($id, array $data): Kelas;
+    public function update($id, array $data, $modelIds = null): Kelas;
 
     /**
      * Delete kelas
@@ -46,9 +46,11 @@ interface KelasRepository
      * @param mixed $id
      * @return bool
      */
-    public function delete($id): bool;
+    public function delete($id, $modelIds = null): bool;
 
     function getAuthorizationRepository(): AuthorizationRepository;
 
     function getIdModul(): int;
+
+    function setIdModul(int $idmodul): void;
 }
