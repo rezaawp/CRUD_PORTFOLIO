@@ -82,9 +82,6 @@ class SiswaRepositoryImpl implements SiswaRepository
         $query = $this->getModel()->query()->where('id', $id);
         $filters = $this->getModel();
 
-        if (!empty($filters['kelas_id'])) {
-            $query->whereIn('kelas_id', (array) $filters['kelas_id']);
-        }
         if (!empty($filters['ids'])) {
             $query->whereIn('id', (array) $filters['id']);
         }
