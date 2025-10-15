@@ -38,11 +38,12 @@ class SiswaRepositoryImpl implements SiswaRepository
             $filters['kelas_id'] = $this->kelasAuthorization()->getModelIds();
         }
 
-        $query = Siswa::query()->with(['kelas' => function($q) use ($filters) {
-            if (!empty($filters['kelas_id'])) {
-                $q->where('id', $filters['kelas_id']);
-            }
-        }]);
+        $query = Siswa::query();
+            // ->with(['kelas' => function($q) use ($filters) {
+            //     if (!empty($filters['kelas_id'])) {
+            //         $q->where('id', $filters['kelas_id']);
+            //     }
+            // }]);
 
         if ($this->authorizationRepository->limitedDataAccess())
         {
@@ -64,24 +65,77 @@ class SiswaRepositoryImpl implements SiswaRepository
 
     public function findById($id): Siswa
     {
-        return Siswa::findOrFail($id);
+        $this->authorizationRepository->authorize('read', $this->idmodul);
+        $this->kelasAuthorization()->authorize('read', $this->kelasRepository->getIdModul());
+
+        $query = Siswa::query();
+
+        if ($this->kelasAuthorization()->limitedDataAccess())
+        {
+            $query->whereIn('kelas_id', $this->kelasAuthorization()->getModelIds());
+        }
+
+        if( $this->authorizationRepository->limitedDataAccess())
+        {
+            $query->whereIn('id', $this->authorizationRepository->getModelIds());
+        }
+
+        return $query->where('id', $id)->firstOrFail();
     }
 
     public function create(array $data): Siswa
     {
+        $this->kelasValidation($data);
+
+        $this->authorizationRepository->authorize('create', $this->idmodul);
+
         return Siswa::create($data);
+    }
+
+    function kelasValidation($data)
+    {
+        if (!empty($data['kelas_id'])) {
+            $this->kelasAuthorization()->authorize('read', $this->kelasRepository->getIdModul());
+            if ($this->kelasAuthorization()->limitedDataAccess())
+            {
+                if (!in_array($data['kelas_id'], $this->kelasAuthorization()->getModelIds())) {
+                    throw new \Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException('Unauthorized kelas_id');
+                }
+            }
+        }
     }
 
     public function update($id, array $data): Siswa
     {
-        $siswa = Siswa::findOrFail($id);
+        $query = Siswa::query();
+        $this->authorizationRepository->authorize('update', $this->idmodul);
+
+        $this->kelasValidation($data);
+        $this->kelasAuthorization()->authorize('read', $this->kelasRepository->getIdModul());
+
+        if( $this->authorizationRepository->limitedDataAccess())
+        {
+            $query->whereIn('id', $this->authorizationRepository->getModelIds());
+        }
+
+        if( $this->kelasAuthorization()->limitedDataAccess())
+        {
+            $query->whereIn('kelas_id', $this->kelasAuthorization()->getModelIds());
+        }
+
+        $siswa = $query->firstOrFail();
+
         $siswa->update($data);
         return $siswa;
     }
 
     public function delete($id): bool
     {
-        $siswa = Siswa::findOrFail($id);
+        $query = Siswa::query();
+
+        $this->authorizationRepository->authorize('delete', $this->idmodul);
+
+        // $siswa = Siswa::findOrFail($id);
         return $siswa->delete();
     }
 }
