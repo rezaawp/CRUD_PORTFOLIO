@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\MasterData;
 
 use App\Http\Controllers\Controller;
+use App\Models\Kelas;
 use Illuminate\Http\Request;
 use App\Repositories\KelasRepository;
 use App\Repositories\AuthorizationRepository;
@@ -11,13 +12,14 @@ use Illuminate\Http\Response;
 class KelasController extends Controller
 {
     private $idmodul = 2; // idmodul untuk kelas, sesuaikan jika perlu
-    protected $kelasRepository;
-    protected $authorizationRepository;
+    protected KelasRepository $kelasRepository;
+    protected AuthorizationRepository $authorizationRepository;
 
-    public function __construct(KelasRepository $kelasRepository, AuthorizationRepository $authorizationRepository)
+    public function __construct(KelasRepository $kelasRepository)
     {
         $this->kelasRepository = $kelasRepository;
-        $this->authorizationRepository = $authorizationRepository;
+        $this->authorizationRepository = $this->kelasRepository->getAuthorizationRepository();
+        $this->kelasRepository->setIdModul($this->idmodul);
     }
 
     public function index(Request $request)
@@ -25,11 +27,14 @@ class KelasController extends Controller
         $this->authorizationRepository->authorize('read', $this->idmodul);
 
         $filters = $request->only(['nama_kelas', 'wali_kelas']);
+        $kelas = new Kelas();
+        $kelas->forceFill($filters);
+
         if ($this->authorizationRepository->limitedDataAccess()) {
-            $filters['model_ids'] = $this->authorizationRepository->getModelIds();
+            $kelas->ids = $this->authorizationRepository->getModelIds();
         }
 
-        $data = $this->kelasRepository->findAll($filters);
+        $data = $this->kelasRepository->findAll($kelas);
         return api_response(Response::HTTP_OK, 'Data kelas berhasil diambil', $data);
     }
 
@@ -37,12 +42,12 @@ class KelasController extends Controller
     {
         $this->authorizationRepository->authorize('read', $this->idmodul);
 
-        $modelIds = null;
+        $kelas = new Kelas();
         if ($this->authorizationRepository->limitedDataAccess()) {
-            $modelIds = $this->authorizationRepository->getModelIds();
+            $kelas->ids = $this->authorizationRepository->getModelIds();
         }
 
-        $kelas = $this->kelasRepository->findById($id, $modelIds);
+        $kelas = $this->kelasRepository->findById($id, $kelas);
         return api_response(Response::HTTP_OK, 'Detail kelas', $kelas);
     }
 
@@ -62,16 +67,16 @@ class KelasController extends Controller
     {
         $this->authorizationRepository->authorize('update', $this->idmodul);
 
-        $modelIds = null;
+        $kelas = new Kelas();
         if ($this->authorizationRepository->limitedDataAccess()) {
-            $modelIds = $this->authorizationRepository->getModelIds();
+            $kelas->ids = $this->authorizationRepository->getModelIds();
         }
 
         $validated = $this->validate($request, [
             'nama_kelas' => 'sometimes|required|string|max:100',
             'wali_kelas' => 'nullable|string|max:100',
         ]);
-        $kelas = $this->kelasRepository->update($id, $validated, $modelIds);
+        $kelas = $this->kelasRepository->update($id, $validated, $kelas);
         return api_response(Response::HTTP_OK, 'Kelas berhasil diupdate', $kelas);
     }
 
@@ -79,12 +84,12 @@ class KelasController extends Controller
     {
         $this->authorizationRepository->authorize('delete', $this->idmodul);
 
-        $modelIds = null;
+        $kelas = new Kelas();
         if ($this->authorizationRepository->limitedDataAccess()) {
-            $modelIds = $this->authorizationRepository->getModelIds();
+            $kelas->ids = $this->authorizationRepository->getModelIds();
         }
 
-        $this->kelasRepository->delete($id, $modelIds);
+        $this->kelasRepository->delete($id, $kelas);
         return api_response(Response::HTTP_OK, 'Kelas berhasil dihapus');
     }
 }

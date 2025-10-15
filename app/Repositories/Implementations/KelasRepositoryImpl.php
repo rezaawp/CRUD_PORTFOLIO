@@ -5,10 +5,13 @@ namespace App\Repositories\Implementations;
 use App\Models\Kelas;
 use App\Repositories\AuthorizationRepository;
 use App\Repositories\KelasRepository;
+use Illuminate\Database\Eloquent\Model;
 
 class KelasRepositoryImpl implements KelasRepository
 {
     private $idmodul = 2; // ini harusnya bisa lebih dinamis ambil dari database nanti
+
+    private Kelas $model;
 
     private AuthorizationRepository $authorizationRepository;
 
@@ -17,36 +20,50 @@ class KelasRepositoryImpl implements KelasRepository
      * 2. DAN JIKA DIA MEMILIKI AKSES TERHADAP SELURUH DATA MAKA DIA BISA MELAKUKAN ACTION SESUAI DENGAN PERMISSION YANG DIBERIKAN
      *    TERHADAP DATA APA SAJA
      * 3. DAN JIKA DIA MEMILIKI PERMISSION TAPI TIDAK MEMILIKI AKSES TERHADAP DATA MANAPUN MAKA DIA TIDAK BISA MENGHAPUS DATA APA PUN
-     * */
+    * */
     function __construct(AuthorizationRepository $authorizationRepository)
     {
         $this->authorizationRepository = $authorizationRepository;
         $this->authorizationRepository->checkingDataAccess(Kelas::class, $this->idmodul);
     }
 
-    public function findAll($filters = [])
-    {
-        $query = Kelas::query();
+    function getModel(): Kelas {
+        return $this->model ?? new Kelas();
+    }
 
-        if (!empty($filters['model_ids'])) {
-            $query->whereIn('id', $filters['model_ids']);
+    function setModel($model): void {
+        $this->model = $model;
+    }
+
+    public function findAll(Model $model): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    {
+        $this->setModel($model);
+        $query = $this->getModel()->query();
+
+        $filters = $this->getModel();
+
+        if (!empty($filters->ids)) {
+            $query->whereIn('id', $filters->ids);
         }
-        if (!empty($filters['nama_kelas'])) {
-            $query->where('nama_kelas', 'like', '%' . $filters['nama_kelas'] . '%');
+
+        if (!empty($filters->nama_kelas)) {
+            $query->where('nama_kelas', 'like', '%' . $filters->nama_kelas . '%');
         }
-        if (!empty($filters['wali_kelas'])) {
-            $query->where('wali_kelas', 'like', '%' . $filters['wali_kelas'] . '%');
+
+        if (!empty($filters->wali_kelas)) {
+            $query->where('wali_kelas', 'like', '%' . $filters->wali_kelas . '%');
         }
 
         return $query->paginate(__config('paginate_limit', 10));
     }
 
-    public function findById($id, $modelIds = null): Kelas
+    public function findById($id, Model $model): Kelas
     {
-        $query = Kelas::query()->where('id', $id);
+        $this->setModel($model);
+        $query = $this->getModel()->query()->where('id', $id);
 
-        if (!empty($modelIds)) {
-            $query->whereIn('id', $modelIds);
+        if (!empty($this->getModel()->ids)) {
+            $query->whereIn('id', $this->getModel()->ids);
         }
 
         return $query->firstOrFail();
@@ -54,28 +71,33 @@ class KelasRepositoryImpl implements KelasRepository
 
     public function create(array $data): Kelas
     {
-        return Kelas::create($data);
+        return $this->getModel()->create($data);
     }
 
-    public function update($id, array $data, $modelIds = null): Kelas
+    public function update($id, array $data, Model $model): Kelas
     {
-        $query = Kelas::query()->where('id', $id);
+        $this->setModel($model);
 
-        if (!empty($modelIds)) {
-            $query->whereIn('id', $modelIds);
+        $query = $this->getModel()->query()->where('id', $id);
+
+        if (!empty($this->getModel()->ids)) {
+            $query->whereIn('id', $this->getModel()->ids);
         }
 
         $kelas = $query->firstOrFail();
+
         $kelas->update($data);
         return $kelas;
     }
 
-    public function delete($id, $modelIds = null): bool
+    public function delete($id, Model $model): bool
     {
-        $query = Kelas::query()->where('id', $id);
+        $this->setModel($model);
 
-        if (!empty($modelIds)) {
-            $query->whereIn('id', $modelIds);
+        $query = $this->getModel()->query()->where('id', $id);
+
+        if (!empty($this->getModel()->ids)) {
+            $query->whereIn('id', $this->getModel()->ids);
         }
 
         $kelas = $query->firstOrFail();
