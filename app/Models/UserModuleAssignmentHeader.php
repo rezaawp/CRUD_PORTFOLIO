@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property int $id
+ * @property array $ids
  * @property int $user_id
  * @property int $module_id
  * @property int $all_data_access
