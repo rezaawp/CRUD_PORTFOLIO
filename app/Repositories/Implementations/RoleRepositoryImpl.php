@@ -141,7 +141,7 @@ class RoleRepositoryImpl implements RoleRepository
             return true;
         }
 
-        return auth()->user()->hasPermissionTo($permission, $guardName);
+        return auth()->user()->hasPermissionTo($permission);
     }
 
     function myRolesAuth()
