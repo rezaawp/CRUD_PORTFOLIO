@@ -2,6 +2,9 @@
 
 namespace App\Repositories;
 
+use App\Models\UserModuleAssignmentDetail;
+use App\Models\UserModuleAssignmentHeader;
+
 interface AuthorizationRepository
 {
     /**
@@ -19,4 +22,9 @@ interface AuthorizationRepository
     function limitedDataAccess(): bool;
     function fullDataAccess(): bool;
     function getLatestPermission(): string|null;
+    function setModulHeader(UserModuleAssignmentHeader $modulHeader): void;
+    function getModulHeader(): UserModuleAssignmentHeader;
+    function setModulDetail(UserModuleAssignmentDetail $modulDetail): void;
+    function getModulDetail(): UserModuleAssignmentDetail;
+    function addDataAccess(array $ids): void;
 }

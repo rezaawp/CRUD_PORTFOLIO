@@ -27,7 +27,7 @@ class PermissionRepositoryImpl implements PermissionRepository
 
         $query = Permission::all();
         if ($filters->has('group_by')) {
-            return $query->groupBy('guard_name');
+            return $query->groupBy('modul_id');
         }
 
         return $query;
@@ -121,4 +121,6 @@ class PermissionRepositoryImpl implements PermissionRepository
 
         return $all_roles;
     }
+
+    /** modul */
 }

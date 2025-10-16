@@ -16,6 +16,8 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
     private array $modelIds = [];
     private $authorizeStatus;
     private $latestPermission;
+    private UserModuleAssignmentHeader $modulHeader;
+    private UserModuleAssignmentDetail $modulDetail;
 
     private RoleRepository $roleRepository;
 
@@ -24,12 +26,34 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
         $this->roleRepository = $roleRepository;
     }
 
+    function setModulHeader(UserModuleAssignmentHeader $modulHeader): void {
+        $this->modulHeader = $modulHeader;
+    }
+
+    function getModulHeader(): UserModuleAssignmentHeader {
+        return $this->modulHeader;
+    }
+
+    function setModulDetail(UserModuleAssignmentDetail $modulDetail): void {
+        $this->modulDetail = $modulDetail;
+    }
+
+    function getModulDetail(): UserModuleAssignmentDetail {
+        return $this->modulDetail;
+    }
+
     public function checkingDataAccess($modelType, $idmodul): self
     {
         $isAllDataAccess = UserModuleAssignmentHeader::query()
             ->where('module_id', $idmodul)
             ->where('user_id', auth()->id())
             ->first();
+
+        $this->setModulHeader($isAllDataAccess);
+
+        $modulDetail = new UserModuleAssignmentDetail();
+        $modulDetail->model_type = $modelType;
+        $this->setModulDetail($modulDetail);
 
         if ($isAllDataAccess && $isAllDataAccess->all_data_access == 1) {
             $this->status = true;
@@ -73,7 +97,6 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
         return $this->modelIds;
     }
 
-
     function authorize($permission, $idmodul): self
     {
         $permission = (string) $idmodul . '__' . (string) $permission;
@@ -105,5 +128,31 @@ class AuthorizationRepositoryImpl implements AuthorizationRepository
     function getLatestPermission(): string|null
     {
         return $this->latestPermission;
+    }
+
+    function addDataAccess(array $ids): void {
+        if (empty($this->getModulHeader()->user_id)) {
+            throw new \Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException('Cannot add data access because the header module is not yet available');
+        }
+
+        $data = [];
+        $userId = auth()->user()->id;
+        $moduleId = $this->getModulHeader()->module_id;
+        $modelType = $this->getModulDetail()->model_type;
+        $headerId = $this->getModulHeader()->id;
+
+        foreach ($ids as $id) {
+            $data[] = [
+                'user_id' => $userId,
+                'module_id' => $moduleId,
+                'model_type' => $modelType,
+                'model_id' => $id,
+                'header_id' => $headerId
+            ];
+        }
+
+        if (!empty($data)) {
+            UserModuleAssignmentDetail::query()->insert($data);
+        }
     }
 }

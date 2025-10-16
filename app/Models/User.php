@@ -56,13 +56,4 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
     {
         return [];
     }
-
-    public function schedule(): BelongsToMany
-    {
-        return $this->belongsToMany(Schedule::class, 'schedule_user', 'user_id', 'schedule_id')->withTimestamps();
-    }
-
-    function employee() {
-        return $this->belongsTo(Executor::class, 'employee_id', 'id');
-    }
 }
