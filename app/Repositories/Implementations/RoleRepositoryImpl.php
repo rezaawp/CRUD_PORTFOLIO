@@ -89,7 +89,6 @@ class RoleRepositoryImpl implements RoleRepository
         try {
             $role = Role::findById($role_id);
             $role->givePermissionTo($permissions);
-            // $role->syncPermissions($permissions);
 
             return true;
         } catch (\Throwable $e) {

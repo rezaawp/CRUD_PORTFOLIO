@@ -30,7 +30,13 @@ class SiswaController extends Controller
     {
         $this->authorizationRepository->authorize('read', $this->idmodul);
 
-        $filters = $request->only(['nama', 'nis', 'kelas_id']);
+        $filters = $request->only(['nama', 'nis']);
+
+        $this->kelasRepository->getAuthorizationRepository()->authorize('read', $this->kelasRepository->getIdModul());
+
+        if ($this->kelasRepository->getAuthorizationRepository()->limitedDataAccess()) {
+            $filters['kelas_id'] = $this->kelasRepository->getAuthorizationRepository()->getModelIds();
+        }
 
         if ($this->authorizationRepository->limitedDataAccess()) {
             $filters['ids'] = $this->authorizationRepository->getModelIds();

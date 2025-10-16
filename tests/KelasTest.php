@@ -92,13 +92,14 @@ class KelasTest extends TestCase
         /** @var RoleRepository $roleRepository */
         $roleRepository = app(\App\Repositories\RoleRepository::class);
         /** @var AuthorizationRepository $authorizationRepository */
-        $kelasRepository->getAuthorizationRepository()->authorize('read', $kelasRepository->getIdModul());
 
         // Pastikan permission sudah ada, jika belum assign
         $roleId = $user->roles->first()->id ?? 1;
         if (!$roleRepository->userHasPermission($permissionName)) {
             $roleRepository->givePermissions($roleId, $permissionName);
         }
+
+        $kelasRepository->getAuthorizationRepository()->authorize('read', $kelasRepository->getIdModul());
 
         // Simulasikan limitedDataAccess jika perlu
         // Misal: assign hanya ke kelas tertentu
