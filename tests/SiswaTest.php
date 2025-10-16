@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Models\Kelas;
+use App\Models\Siswa;
 use App\Models\User;
 use App\Repositories\KelasRepository;
 use App\Repositories\RoleRepository;
@@ -118,6 +119,127 @@ class SiswaTest extends TestCase
             $roleRepository->removePermissiomFromRole($roleId, $permissionName);
 
             echo "\n ✅ Berhasil menambah siswa baru dengan id: " . $json['data']['id'];
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function test_update_siswa_with_permission()
+    {
+        DB::beginTransaction();
+        try {
+            $permissionName = '1__update';
+            $user = \App\Models\User::find(1);
+            $this->actingAs($user);
+
+            /** @var \App\Repositories\SiswaRepository $siswaRepository */
+            $siswaRepository = app(\App\Repositories\SiswaRepository::class);
+            /** @var \App\Repositories\RoleRepository $roleRepository */
+            $roleRepository = app(\App\Repositories\RoleRepository::class);
+            /** @var \App\Repositories\KelasRepository $kelasRepository */
+            $kelasRepository = app(\App\Repositories\KelasRepository::class);
+
+            // Pastikan permission sudah ada
+            $roleId = $user->roles->first()->id ?? 1;
+            if (!$roleRepository->userHasPermission($permissionName)) {
+                $roleRepository->givePermissions($roleId, $permissionName);
+            }
+
+            // Buat kelas dan siswa untuk diuji
+            $kelas = $kelasRepository->create(['nama_kelas' => 'Kelas Update', 'wali_kelas' => 'Wali Update']);
+            $kelasRepository->getAuthorizationRepository()->addDataAccess([$kelas->id]);
+            $siswa = $siswaRepository->create([
+                'nama' => 'Siswa Update',
+                'nis' => '3001',
+                'alamat' => 'Jl. Lama',
+                'tanggal_lahir' => '2001-01-01',
+                'kelas_id' => $kelas->id,
+            ]);
+
+            // Data update
+            $updateData = [
+                'nama' => 'Siswa Updated',
+                'nis' => '3001',
+                'alamat' => 'Jl. Baru',
+                'tanggal_lahir' => '2002-02-02',
+                'kelas_id' => $kelas->id, // ubah ke kelas_id lain untuk melihat response 422
+            ];
+
+            // Lakukan request PUT
+            $this->put('/api/v1/siswa/' . $siswa->id, $updateData);
+
+            // Assert response
+            $this->response->assertStatus(200);
+            $json = $this->response->json();
+            $this->assertArrayHasKey('data', $json);
+            $this->assertEquals('Siswa Updated', $json['data']['nama']);
+            $this->assertEquals('Jl. Baru', $json['data']['alamat']);
+            $this->assertEquals('2002-02-02', $json['data']['tanggal_lahir']);
+
+            // Cleanup
+            $siswaRepository->delete($siswa->id, new \App\Models\Siswa());
+            $kelasRepository->delete($kelas->id, new \App\Models\Kelas());
+            $roleRepository->removePermissiomFromRole($roleId, $permissionName);
+
+            echo "\n ✅ Berhasil update siswa dengan id: " . $siswa->id;
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function test_delete_siswa_with_permission()
+    {
+        DB::beginTransaction();
+        try {
+            $permissionName = '1__delete';
+            $user = \App\Models\User::find(1);
+            $this->actingAs($user);
+
+            /** @var \App\Repositories\SiswaRepository $siswaRepository */
+            $siswaRepository = app(\App\Repositories\SiswaRepository::class);
+            /** @var \App\Repositories\RoleRepository $roleRepository */
+            $roleRepository = app(\App\Repositories\RoleRepository::class);
+            /** @var \App\Repositories\KelasRepository $kelasRepository */
+            $kelasRepository = app(\App\Repositories\KelasRepository::class);
+
+            // Pastikan permission sudah ada
+            $roleId = $user->roles->first()->id ?? 1;
+            if (!$roleRepository->userHasPermission($permissionName)) {
+                $roleRepository->givePermissions($roleId, $permissionName);
+            }
+
+            // Buat kelas dan siswa untuk diuji
+            $kelas = $kelasRepository->create(['nama_kelas' => 'Kelas Delete', 'wali_kelas' => 'Wali Delete']);
+            $kelasRepository->getAuthorizationRepository()->addDataAccess([$kelas->id]);
+            $siswa = $siswaRepository->create([
+                'nama' => 'Siswa Delete',
+                'nis' => '4001',
+                'alamat' => 'Jl. Hapus',
+                'tanggal_lahir' => '2003-03-03',
+                'kelas_id' => $kelas->id,
+            ]);
+
+            // Lakukan request DELETE
+            $this->delete('/api/v1/siswa/' . $siswa->id);
+
+            // Assert response
+            $this->response->assertStatus(200);
+            $json = $this->response->json();
+            $this->assertEquals('Siswa berhasil dihapus', $json['message']);
+
+            // Pastikan data sudah terhapus
+            $deleted = $siswaRepository->findAll((new Siswa())->forceFill(['ids' => [$siswa->id]]))->first();
+            $this->assertNull($deleted);
+
+            // Cleanup
+            $kelasRepository->delete($kelas->id, new \App\Models\Kelas());
+            $roleRepository->removePermissiomFromRole($roleId, $permissionName);
+
+            echo "\n ✅ Berhasil menghapus siswa dengan id: " . $siswa->id;
             DB::commit();
         } catch (Exception $e) {
             DB::rollBack();
