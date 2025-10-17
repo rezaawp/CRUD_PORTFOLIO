@@ -9,4 +9,5 @@ interface UserModulRepository extends BaseRepositoryInterface, HasAuthorizationM
 {
     function setTableName($tableName): void;
     function getTableName (): string;
+    function setAuthorizationRepository(AuthorizationRepository $repository): void;
 }

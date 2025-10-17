@@ -12,16 +12,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class UserModulRepositoryImpl implements UserModulRepository {
 
-    private $idmodul;
+    private int $idmodul;
 
     private Model $model;
 
     private string $tableName;
 
-    function __construct()
-    {
-
-    }
+    private AuthorizationRepository $authorizationRepository;
 
     function create(array $data): Model
     {
@@ -106,22 +103,47 @@ class UserModulRepositoryImpl implements UserModulRepository {
 
     function findById($id, Model $model): Model
     {
+        $this->setModel($model);
+        $query = $this->getModel()->query()->where('id', $id);
 
+        if (!empty($this->getModel()->ids)) {
+            $query->whereIn('id', $this->getModel()->ids);
+        }
+
+        return $query->firstOrFail();
     }
 
     function update($id, array $data, Model $model): Model
     {
+        $query = $this->getModel()->query()->where('id', $id);
 
+        if (!empty($this->getModel()->ids)) {
+            $query->whereIn('id', $this->getModel()->ids);
+        }
+
+        $res = $query->firstOrFail();
+
+        $res->update($data);
+        return $res;
     }
 
     function delete($id, Model $model): bool
     {
+        $this->setModel($model);
 
+        $query = $this->getModel()->query()->where('id', $id);
+
+        if (!empty($this->getModel()->ids)) {
+            $query->whereIn('id', $this->getModel()->ids);
+        }
+
+        $kelas = $query->firstOrFail();
+        return $kelas->delete();
     }
 
     function getIdModul(): int
     {
-
+        return $this->idmodul;
     }
 
     function getModel(): Model
@@ -137,12 +159,16 @@ class UserModulRepositoryImpl implements UserModulRepository {
 
     function getAuthorizationRepository(): AuthorizationRepository
     {
+        return $this->authorizationRepository;
+    }
 
+    function setAuthorizationRepository(AuthorizationRepository $authorizationRepository): void {
+        $this->authorizationRepository = $authorizationRepository;
     }
 
     function setIdModul(int $idmodul): void
     {
-
+        $this->idmodul = $idmodul;
     }
 
     function setTableName($tableName): void {
